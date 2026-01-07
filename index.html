@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GlobeNest – Cabins, Hotels & Stays</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Simple icon font for visuals -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f8;
+      color: #222;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    /* HEADER / NAV */
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid #ddd;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .nav {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #ff385c;
+    }
+    .logo i {
+      color: #ff385c;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .nav-links button {
+      border: none;
+      background: transparent;
+      padding: 0.4rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links button.active {
+      background: #222;
+      color: #fff;
+    }
+
+    /* MAIN LAYOUT */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
+
+    /* SEARCH SECTION */
+    .search-section {
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      margin: 1rem 0 0.75rem;
+    }
+    .search-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 130px;
+      flex: 1;
+    }
+    .search-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #555;
+      margin-bottom: 0.2rem;
+    }
+    .search-input, .search-select {
+      border: none;
+      font-size: 0.9rem;
+      padding: 0.2rem 0;
+      background: transparent;
+      outline: none;
+    }
+    .divider {
+      width: 1px;
+      align-self: stretch;
+      background: #e0e0e0;
+    }
+    .search-btn-wrapper {
+      display: flex;
+      justify-content: flex-end;
+      flex: 0 0 auto;
+    }
+    .btn-primary {
+      background: #ff385c;
+      color: #fff;
+      border-radius: 999px;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover {
+      background: #e22645;
+      transform: translateY(-1px);
+    }
+
+    /* FILTERS */
+    .filters {
+      margin-top: 0.75rem;
+      padding: 0.75rem 1rem;
+      background: #ffffff;
+      border-radius: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem 1rem;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .filters label {
+      font-weight: 500;
+      margin-right: 0.3rem;
+    }
+    .filters input[type="number"],
+    .filters select {
+      padding: 0.3rem 0.5rem;
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      font-size: 0.85rem;
+      min-width: 80px;
+    }
+    .filters input[type="checkbox"] {
+      margin-right: 0.25rem;
+    }
+    .chip {
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      padding: 0.3rem 0.7rem;
+      background: #fafafa;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .chip.active {
+      background: #222;
+      color: #fff;
+      border-color: #222;
+    }
+
+    /* LISTINGS GRID */
+    .section-title {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .listings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    @media (max-width: 992px) {
+      .listings-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 768px) {
+      .listings-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .search-section {
+        border-radius: 1rem;
+      }
+    }
+    @media (max-width: 580px) {
+      .listings-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-section {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .divider {
+        display: none;
+      }
+      .search-btn-wrapper {
+        width: 100%;
+        justify-content: stretch;
+      }
+      .btn-primary {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .card-img-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+    .card-img-wrapper img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .card:hover .card-img-wrapper img {
+      transform: scale(1.05);
+    }
+    .card-tag {
+      position: absolute;
+      top: 0.6rem;
+      left: 0.6rem;
+      background: rgba(34,34,34,0.85);
+      color: #fff;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+    }
+    .card-luxury {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      background: linear-gradient(135deg, #ffb347, #ff5f6d);
+      color: #fff;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .card-body {
+      padding: 0.75rem 0.8rem 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+    }
+    .card-header-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+    .card-location {
+      font-weight: 600;
+    }
+    .card-rating {
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.8rem;
+    }
+    .card-title {
+      font-size: 0.85rem;
+      color: #555;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-meta {
+      font-size: 0.8rem;
+      color: #777;
+    }
+    .card-price-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 0.2rem;
+    }
+    .card-price {
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    .card-price span {
+      font-weight: 400;
+      color: #555;
+      font-size: 0.82rem;
+    }
+    .card-cta {
+      margin-top: 0.4rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+    .btn-book {
+      border-radius: 999px;
+      border: none;
+      background: #222;
+      color: #fff;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-book:hover {
+      background: #000;
+      transform: translateY(-1px);
+    }
+
+    /* BOOKING MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+    .modal {
+      background: #ffffff;
+      border-radius: 1rem;
+      max-width: 480px;
+      width: 95%;
+      padding: 1.2rem 1.4rem 1.4rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.8rem;
+    }
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+    .modal-close {
+      border: none;
+      background: transparent;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .modal-subtitle {
+      font-size: 0.85rem;
+      color: #555;
+      margin-bottom: 0.6rem;
+    }
+    .modal-info {
+      font-size: 0.83rem;
+      color: #444;
+      margin-bottom: 0.8rem;
+      background: #fafafa;
+      border-radius: 0.7rem;
+      padding: 0.6rem 0.7rem;
+    }
+    .modal-info span {
+      display: block;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem 0.75rem;
+      margin-bottom: 0.8rem;
+    }
+    @media (max-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .form-group label {
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+    .form-group input {
+      padding: 0.4rem 0.55rem;
+      border-radius: 0.45rem;
+      border: 1px solid #ccc;
+      font-size: 0.85rem;
+    }
+    .modal-footer {
+      margin-top: 0.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .modal-footer .price-summary {
+      font-size: 0.85rem;
+      color: #333;
+    }
+    .btn-secondary {
+      border-radius: 999px;
+      border: 1px solid #ddd;
+      background: #fff;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      border-radius: 999px;
+      border: none;
+      background: #ff385c;
+      color: #fff;
+      padding: 0.5rem 1.1rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+    .btn-confirm:hover {
+      background: #e22645;
+    }
+    .modal-message {
+      margin-top: 0.6rem;
+      font-size: 0.83rem;
+      color: #0b7a34;
+      background: #e8f7ee;
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.5rem;
+      display: none;
+    }
+    .modal-message.error {
+      color: #b3261e;
+      background: #fdecea;
+    }
+
+    /* BOOKINGS VIEW */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+    }
+    .bookings-list {
+      margin-top: 0.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .booking-card {
+      background: #ffffff;
+      border-radius: 0.9rem;
+      padding: 0.7rem 0.8rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      font-size: 0.85rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr);
+      gap: 0.4rem 0.75rem;
+    }
+    @media (max-width: 640px) {
+      .booking-card {
+        grid-template-columns: 1fr;
+      }
+    }
+    .booking-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.15rem;
+    }
+    .booking-meta {
+      color: #555;
+    }
+    .booking-code {
+      font-weight: 600;
+      color: #0b7a34;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      background: #f1f1f5;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: #777;
+      padding: 1rem 0 1.5rem;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="logo">
+      <i class="fa-solid fa-mountain-sun"></i>
+      <span>GlobeNest</span>
+    </div>
+    <div class="nav-links">
+      <button data-view="explore" class="active">Explore</button>
+      <button data-view="bookings">My Bookings</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- SEARCH BAR -->
+  <section id="exploreView" class="view active">
+    <div class="search-section">
+      <div class="search-field">
+        <span class="search-label">Where</span>
+        <input id="countryInput" class="search-input" type="text"
+               placeholder="Search by country (e.g. Korea, Pakistan, Japan)">
+      </div>
+      <div class="divider"></div>
+      <div class="search-field">
+        <span class="search-label">Check in</span>
+        <input id="checkInInput" class="search-input" type="date">
+      </div>
+      <div class="divider"></div>
+      <div class="search-field">
+        <span class="search-label">Check out</span>
+        <input id="checkOutInput" class="search-input" type="date">
+      </div>
+      <div class="divider"></div>
+      <div class="search-field">
+        <span class="search-label">Guests</span>
+        <input id="guestsInput" class="search-input" type="number" min="1" value="2">
+      </div>
+      <div class="search-btn-wrapper">
+        <button id="searchBtn" class="btn-primary">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters">
+      <div class="filter-group">
+        <label for="typeSelect">Place type:</label>
+        <select id="typeSelect">
+          <option value="any">Any</option>
+          <option value="entire">Entire place</option>
+          <option value="private">Private room</option>
+          <option value="shared">Shared room</option>
+          <option value="studio">Studio</option>
+          <option value="cabin">Cabin</option>
+          <option value="hotel">Hotel</option>
+          <option value="villa">Villa</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Price per night:</label>
+        <input id="minPriceInput" type="number" min="0" placeholder="Min">
+        <span>-</span>
+        <input id="maxPriceInput" type="number" min="0" placeholder="Max">
+      </div>
+
+      <div class="filter-group">
+        <label>Preference:</label>
+        <button class="chip" data-pref="any">Any</button>
+        <button class="chip" data-pref="luxury">
+          <i class="fa-solid fa-gem"></i> Luxury
+        </button>
+        <button class="chip" data-pref="family">Family</button>
+        <button class="chip" data-pref="nature">Nature</button>
+        <button class="chip" data-pref="beach">Beach</button>
+      </div>
+
+      <div class="filter-group">
+        <label for="sortSelect">Sort:</label>
+        <select id="sortSelect">
+          <option value="recommended">Recommended</option>
+          <option value="priceLow">Price: low to high</option>
+          <option value="priceHigh">Price: high to low</option>
+          <option value="ratingHigh">Best rated</option>
+        </select>
+      </div>
+    </div>
+
+    <h2 class="section-title">Places to stay</h2>
+    <div id="listingsGrid" class="listings-grid"></div>
+  </section>
+
+  <!-- BOOKINGS VIEW -->
+  <section id="bookingsView" class="view">
+    <h2 class="section-title">Your bookings</h2>
+    <p style="font-size:0.85rem;color:#555;margin-bottom:0.5rem;">
+      All bookings are saved in your browser storage with verification codes.
+    </p>
+    <div id="bookingsList" class="bookings-list"></div>
+  </section>
+</main>
+
+<!-- BOOKING MODAL -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Confirm your stay</div>
+        <div id="modalPropertyLocation" class="modal-subtitle"></div>
+      </div>
+      <button class="modal-close" id="modalCloseBtn">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div id="modalPropertyInfo" class="modal-info"></div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="nameInput">Full name</label>
+        <input id="nameInput" type="text" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label for="emailInput">Email</label>
+        <input id="emailInput" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label for="phoneInput">Phone</label>
+        <input id="phoneInput" type="tel" placeholder="+92 300 0000000">
+      </div>
+      <div class="form-group">
+        <label for="modalGuestsInput">Guests</label>
+        <input id="modalGuestsInput" type="number" min="1" value="2">
+      </div>
+      <div class="form-group">
+        <label for="modalCheckInInput">Check in</label>
+        <input id="modalCheckInInput" type="date">
+      </div>
+      <div class="form-group">
+        <label for="modalCheckOutInput">Check out</label>
+        <input id="modalCheckOutInput" type="date">
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <div class="price-summary" id="modalPriceSummary"></div>
+      <div>
+        <button class="btn-secondary" id="modalCancelBtn">Cancel</button>
+        <button class="btn-confirm" id="modalConfirmBtn">
+          <i class="fa-solid fa-check"></i>
+          Book & get code
+        </button>
+      </div>
+    </div>
+    <div id="modalMessage" class="modal-message"></div>
+  </div>
+</div>
+
+<footer>
+  © <span id="yearSpan"></span> GlobeNest – Cabins, Hotels & Stays
+</footer>
+
+<script>
+  // --- DATA: Many countries / cities / properties ---
+  const properties = [
+    // UK
+    {
+      id: 1,
+      title: "Luxury Sky Apartment, London",
+      country: "United Kingdom",
+      city: "London",
+      type: "entire",
+      tags: ["luxury", "city"],
+      pricePerNight: 260,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/189333/pexels-photo-189333.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 2,
+      title: "Cozy Studio by the Thames",
+      country: "United Kingdom",
+      city: "London",
+      type: "studio",
+      tags: ["city"],
+      pricePerNight: 130,
+      rating: 4.7,
+      image: "https://images.pexels.com/photos/1571460/pexels-photo-1571460.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 3,
+      title: "Family Home in Manchester Suburbs",
+      country: "United Kingdom",
+      city: "Manchester",
+      type: "entire",
+      tags: ["family"],
+      pricePerNight: 160,
+      rating: 4.6,
+      image: "https://images.pexels.com/photos/259588/pexels-photo-259588.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // Pakistan
+    {
+      id: 10,
+      title: "Modern Apartment in Gulberg",
+      country: "Pakistan",
+      city: "Lahore",
+      type: "entire",
+      tags: ["city"],
+      pricePerNight: 90,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/439391/pexels-photo-439391.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 11,
+      title: "Luxury House in DHA Lahore",
+      country: "Pakistan",
+      city: "Lahore",
+      type: "entire",
+      tags: ["luxury", "family"],
+      pricePerNight: 180,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/106399/pexels-photo-106399.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 12,
+      title: "City View Apartment, Karachi",
+      country: "Pakistan",
+      city: "Karachi",
+      type: "entire",
+      tags: ["city"],
+      pricePerNight: 95,
+      rating: 4.5,
+      image: "https://images.pexels.com/photos/271639/pexels-photo-271639.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 13,
+      title: "Islamabad Hill View Studio",
+      country: "Pakistan",
+      city: "Islamabad",
+      type: "studio",
+      tags: ["nature"],
+      pricePerNight: 80,
+      rating: 4.7,
+      image: "https://images.pexels.com/photos/439227/pexels-photo-439227.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // China
+    {
+      id: 20,
+      title: "Shanghai Bund Riverfront Apartment",
+      country: "China",
+      city: "Shanghai",
+      type: "entire",
+      tags: ["city", "luxury"],
+      pricePerNight: 210,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/3156382/pexels-photo-3156382.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 21,
+      title: "Beijing Hutong Courtyard House",
+      country: "China",
+      city: "Beijing",
+      type: "entire",
+      tags: ["culture", "family"],
+      pricePerNight: 150,
+      rating: 4.6,
+      image: "https://images.pexels.com/photos/208773/pexels-photo-208773.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 22,
+      title: "Shenzhen Business Hotel Room",
+      country: "China",
+      city: "Shenzhen",
+      type: "hotel",
+      tags: ["business", "city"],
+      pricePerNight: 120,
+      rating: 4.3,
+      image: "https://images.pexels.com/photos/258154/pexels-photo-258154.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // South Korea
+    {
+      id: 30,
+      title: "Seoul Rooftop Loft near Gangnam",
+      country: "South Korea",
+      city: "Seoul",
+      type: "entire",
+      tags: ["city", "luxury"],
+      pricePerNight: 190,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/2089698/pexels-photo-2089698.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 31,
+      title: "Cozy Hanok House, Bukchon",
+      country: "South Korea",
+      city: "Seoul",
+      type: "entire",
+      tags: ["culture"],
+      pricePerNight: 140,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/2089618/pexels-photo-2089618.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 32,
+      title: "Jeju Ocean View Cabin",
+      country: "South Korea",
+      city: "Jeju",
+      type: "cabin",
+      tags: ["nature", "beach"],
+      pricePerNight: 130,
+      rating: 4.7,
+      image: "https://images.pexels.com/photos/462024/pexels-photo-462024.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // Japan
+    {
+      id: 40,
+      title: "Tokyo Shibuya Crossing Apartment",
+      country: "Japan",
+      city: "Tokyo",
+      type: "entire",
+      tags: ["city", "luxury"],
+      pricePerNight: 220,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/208745/pexels-photo-208745.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 41,
+      title: "Traditional Ryokan, Kyoto",
+      country: "Japan",
+      city: "Kyoto",
+      type: "hotel",
+      tags: ["culture", "nature"],
+      pricePerNight: 180,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/462370/pexels-photo-462370.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 42,
+      title: "Osaka Budget Private Room",
+      country: "Japan",
+      city: "Osaka",
+      type: "private",
+      tags: ["budget", "city"],
+      pricePerNight: 70,
+      rating: 4.4,
+      image: "https://images.pexels.com/photos/323780/pexels-photo-323780.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // Vietnam
+    {
+      id: 50,
+      title: "Hanoi Old Quarter Studio",
+      country: "Vietnam",
+      city: "Hanoi",
+      type: "studio",
+      tags: ["city"],
+      pricePerNight: 60,
+      rating: 4.5,
+      image: "https://images.pexels.com/photos/279746/pexels-photo-279746.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 51,
+      title: "Da Nang Beachfront Villa",
+      country: "Vietnam",
+      city: "Da Nang",
+      type: "villa",
+      tags: ["luxury", "beach"],
+      pricePerNight: 210,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/261101/pexels-photo-261101.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 52,
+      title: "Saigon City View Hotel Room",
+      country: "Vietnam",
+      city: "Ho Chi Minh City",
+      type: "hotel",
+      tags: ["city"],
+      pricePerNight: 85,
+      rating: 4.3,
+      image: "https://images.pexels.com/photos/239837/pexels-photo-239837.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // USA
+    {
+      id: 60,
+      title: "NYC Times Square Apartment",
+      country: "United States",
+      city: "New York",
+      type: "entire",
+      tags: ["city", "luxury"],
+      pricePerNight: 280,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/374870/pexels-photo-374870.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 61,
+      title: "LA Hills Modern Villa",
+      country: "United States",
+      city: "Los Angeles",
+      type: "villa",
+      tags: ["luxury", "family"],
+      pricePerNight: 320,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/439391/pexels-photo-439391.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 62,
+      title: "Colorado Mountain Cabin Retreat",
+      country: "United States",
+      city: "Aspen",
+      type: "cabin",
+      tags: ["nature"],
+      pricePerNight: 190,
+      rating: 4.7,
+      image: "https://images.pexels.com/photos/37347/pexels-photo.jpg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // More Europe
+    {
+      id: 70,
+      title: "Paris Eiffel View Studio",
+      country: "France",
+      city: "Paris",
+      type: "studio",
+      tags: ["city", "luxury"],
+      pricePerNight: 230,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/338515/pexels-photo-338515.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 71,
+      title: "Rome Historic Center Loft",
+      country: "Italy",
+      city: "Rome",
+      type: "entire",
+      tags: ["culture"],
+      pricePerNight: 160,
+      rating: 4.7,
+      image: "https://images.pexels.com/photos/2082109/pexels-photo-2082109.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 72,
+      title: "Barcelona Beachside Apartment",
+      country: "Spain",
+      city: "Barcelona",
+      type: "entire",
+      tags: ["beach", "city"],
+      pricePerNight: 180,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/5151695/pexels-photo-5151695.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // Middle East
+    {
+      id: 80,
+      title: "Dubai Marina Luxury Suite",
+      country: "United Arab Emirates",
+      city: "Dubai",
+      type: "entire",
+      tags: ["luxury", "city"],
+      pricePerNight: 300,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/3787839/pexels-photo-3787839.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 81,
+      title: "Istanbul Bosphorus View Room",
+      country: "Turkey",
+      city: "Istanbul",
+      type: "hotel",
+      tags: ["city", "culture"],
+      pricePerNight: 130,
+      rating: 4.6,
+      image: "https://images.pexels.com/photos/2110929/pexels-photo-2110929.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // Africa
+    {
+      id: 90,
+      title: "Cape Town Beach Cabin",
+      country: "South Africa",
+      city: "Cape Town",
+      type: "cabin",
+      tags: ["beach", "nature"],
+      pricePerNight: 140,
+      rating: 4.7,
+      image: "https://images.pexels.com/photos/261102/pexels-photo-261102.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 91,
+      title: "Marrakech Riad with Pool",
+      country: "Morocco",
+      city: "Marrakech",
+      type: "entire",
+      tags: ["culture", "luxury"],
+      pricePerNight: 170,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/1001965/pexels-photo-1001965.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+
+    // Oceania
+    {
+      id: 100,
+      title: "Sydney Harbour View Apartment",
+      country: "Australia",
+      city: "Sydney",
+      type: "entire",
+      tags: ["city", "beach"],
+      pricePerNight: 240,
+      rating: 4.8,
+      image: "https://images.pexels.com/photos/2193300/pexels-photo-2193300.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+    {
+      id: 101,
+      title: "Queenstown Lakefront Cabin",
+      country: "New Zealand",
+      city: "Queenstown",
+      type: "cabin",
+      tags: ["nature"],
+      pricePerNight: 190,
+      rating: 4.9,
+      image: "https://images.pexels.com/photos/307008/pexels-photo-307008.jpeg?auto=compress&cs=tinysrgb&w=800",
+    },
+  ];
+
+  // --- STATE ---
+  let filteredProperties = properties.slice();
+  let selectedPreference = "any";
+  let activeView = "explore";
+  let currentBookingProperty = null;
+
+  // --- ELEMENTS ---
+  const listingsGrid = document.getElementById("listingsGrid");
+  const bookingsList = document.getElementById("bookingsList");
+  const yearSpan = document.getElementById("yearSpan");
+
+  const countryInput = document.getElementById("countryInput");
+  const checkInInput = document.getElementById("checkInInput");
+  const checkOutInput = document.getElementById("checkOutInput");
+  const guestsInput = document.getElementById("guestsInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const typeSelect = document.getElementById("typeSelect");
+  const minPriceInput = document.getElementById("minPriceInput");
+  const maxPriceInput = document.getElementById("maxPriceInput");
+  const sortSelect = document.getElementById("sortSelect");
+
+  const chips = document.querySelectorAll(".chip");
+
+  const navButtons = document.querySelectorAll(".nav-links button");
+  const exploreView = document.getElementById("exploreView");
+  const bookingsView = document.getElementById("bookingsView");
+
+  // Modal elements
+  const modalBackdrop = document.getElementById("modalBackdrop");
+  const modalCloseBtn = document.getElementById("modalCloseBtn");
+  const modalCancelBtn = document.getElementById("modalCancelBtn");
+  const modalConfirmBtn = document.getElementById("modalConfirmBtn");
+  const modalPropertyLocation = document.getElementById("modalPropertyLocation");
+  const modalPropertyInfo = document.getElementById("modalPropertyInfo");
+  const modalPriceSummary = document.getElementById("modalPriceSummary");
+  const modalMessage = document.getElementById("modalMessage");
+
+  const nameInput = document.getElementById("nameInput");
+  const emailInput = document.getElementById("emailInput");
+  const phoneInput = document.getElementById("phoneInput");
+  const modalGuestsInput = document.getElementById("modalGuestsInput");
+  const modalCheckInInput = document.getElementById("modalCheckInInput");
+  const modalCheckOutInput = document.getElementById("modalCheckOutInput");
+
+  // --- HELPERS ---
+  function formatPrice(num) {
+    return "$" + num.toLocaleString("en-US");
+  }
+  function calcNights(checkIn, checkOut) {
+    const inDate = new Date(checkIn);
+    const outDate = new Date(checkOut);
+    if (isNaN(inDate.getTime()) || isNaN(outDate.getTime())) return 0;
+    const diffMs = outDate - inDate;
+    const nights = Math.round(diffMs / (1000 * 60 * 60 * 24));
+    return nights > 0 ? nights : 0;
+  }
+  function randomCode() {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
+  // --- FILTER LOGIC ---
+  function applyFilters() {
+    const countryQuery = countryInput.value.trim().toLowerCase();
+    const typeValue = typeSelect.value;
+    const minPrice = minPriceInput.value ? parseFloat(minPriceInput.value) : null;
+    const maxPrice = maxPriceInput.value ? parseFloat(maxPriceInput.value) : null;
+
+    filteredProperties = properties.filter(p => {
+      // Country text match (only by country name)
+      if (countryQuery) {
+        const countryLower = p.country.toLowerCase();
+        if (!countryLower.includes(countryQuery)) {
+          return false;
+        }
+      }
+
+      // Type filter
+      if (typeValue !== "any") {
+        if (p.type !== typeValue) return false;
+      }
+
+      // Price range
+      if (minPrice !== null && p.pricePerNight < minPrice) return false;
+      if (maxPrice !== null && p.pricePerNight > maxPrice) return false;
+
+      // Preference filter (luxury, family, nature, beach, etc)
+      if (selectedPreference !== "any") {
+        if (!p.tags || !p.tags.includes(selectedPreference)) {
+          return false;
+        }
+      }
+
+      return true;
+    });
+
+    // Sorting
+    const sortValue = sortSelect.value;
+    if (sortValue === "priceLow") {
+      filteredProperties.sort((a, b) => a.pricePerNight - b.pricePerNight);
+    } else if (sortValue === "priceHigh") {
+      filteredProperties.sort((a, b) => b.pricePerNight - a.pricePerNight);
+    } else if (sortValue === "ratingHigh") {
+      filteredProperties.sort((a, b) => b.rating - a.rating);
+    } else {
+      // recommended: sort by rating then price
+      filteredProperties.sort((a, b) => {
+        if (b.rating === a.rating) {
+          return a.pricePerNight - b.pricePerNight;
+        }
+        return b.rating - a.rating;
+      });
+    }
+
+    renderListings();
+  }
+
+  // --- RENDER LISTINGS ---
+  function renderListings() {
+    listingsGrid.innerHTML = "";
+    if (filteredProperties.length === 0) {
+      listingsGrid.innerHTML =
+        "<p style='font-size:0.9rem;color:#555;'>No stays found. Try changing country or filters.</p>";
+      return;
+    }
+
+    filteredProperties.forEach(p => {
+      const card = document.createElement("article");
+      card.className = "card";
+
+      const imgWrapper = document.createElement("div");
+      imgWrapper.className = "card-img-wrapper";
+
+      const img = document.createElement("img");
+      img.src = p.image;
+      img.alt = p.title;
+      imgWrapper.appendChild(img);
+
+      const tag = document.createElement("div");
+      tag.className = "card-tag";
+      tag.textContent = p.city + ", " + p.country;
+      imgWrapper.appendChild(tag);
+
+      if (p.tags && p.tags.includes("luxury")) {
+        const lux = document.createElement("div");
+        lux.className = "card-luxury";
+        lux.innerHTML = '<i class="fa-solid fa-gem"></i><span>Luxury</span>';
+        imgWrapper.appendChild(lux);
+      }
+
+      const body = document.createElement("div");
+      body.className = "card-body";
+
+      const headerLine = document.createElement("div");
+      headerLine.className = "card-header-line";
+      const locationSpan = document.createElement("div");
+      locationSpan.className = "card-location";
+      locationSpan.textContent = p.city;
+      const ratingSpan = document.createElement("div");
+      ratingSpan.className = "card-rating";
+      ratingSpan.innerHTML =
+        '<i class="fa-solid fa-star" style="color:#ffb400;"></i>' +
+        `<span>${p.rating.toFixed(1)}</span>`;
+      headerLine.appendChild(locationSpan);
+      headerLine.appendChild(ratingSpan);
+
+      const title = document.createElement("div");
+      title.className = "card-title";
+      title.textContent = p.title;
+
+      const meta = document.createElement("div");
+      meta.className = "card-meta";
+      let typeText = "";
+      switch (p.type) {
+        case "entire":
+          typeText = "Entire place";
+          break;
+        case "private":
+          typeText = "Private room";
+          break;
+        case "shared":
+          typeText = "Shared room";
+          break;
+        case "studio":
+          typeText = "Studio";
+          break;
+        case "cabin":
+          typeText = "Cabin";
+          break;
+        case "hotel":
+          typeText = "Hotel room";
+          break;
+        case "villa":
+          typeText = "Villa";
+          break;
+        default:
+          typeText = "Stay";
+      }
+      meta.textContent = typeText;
+
+      const priceLine = document.createElement("div");
+      priceLine.className = "card-price-line";
+
+      const price = document.createElement("div");
+      price.className = "card-price";
+      price.innerHTML = `${formatPrice(p.pricePerNight)} <span>/ night</span>`;
+
+      const cardCta = document.createElement("div");
+      cardCta.className = "card-cta";
+      const btnBook = document.createElement("button");
+      btnBook.className = "btn-book";
+      btnBook.textContent = "Book now";
+      btnBook.addEventListener("click", () => openBookingModal(p));
+
+      cardCta.appendChild(btnBook);
+      priceLine.appendChild(price);
+
+      body.appendChild(headerLine);
+      body.appendChild(title);
+      body.appendChild(meta);
+      body.appendChild(priceLine);
+      body.appendChild(cardCta);
+
+      card.appendChild(imgWrapper);
+      card.appendChild(body);
+      listingsGrid.appendChild(card);
+    });
+  }
+
+  // --- MODAL ---
+  function openBookingModal(property) {
+    currentBookingProperty = property;
+    modalPropertyLocation.textContent = `${property.city}, ${property.country}`;
+    modalPropertyInfo.innerHTML =
+      `<span><strong>${property.title}</strong></span>` +
+      `<span>Type: ${property.type.toUpperCase()} • Rating: ${property.rating.toFixed(1)}</span>` +
+      `<span>Price: ${formatPrice(property.pricePerNight)} per night</span>`;
+
+    // Prefill dates and guests from main search if set
+    modalGuestsInput.value = guestsInput.value || 2;
+    modalCheckInInput.value = checkInInput.value;
+    modalCheckOutInput.value = checkOutInput.value;
+
+    updateModalPriceSummary();
+    modalMessage.style.display = "none";
+    modalMessage.textContent = "";
+    modalMessage.classList.remove("error");
+
+    modalBackdrop.style.display = "flex";
+  }
+
+  function closeBookingModal() {
+    modalBackdrop.style.display = "none";
+    currentBookingProperty = null;
+  }
+
+  function updateModalPriceSummary() {
+    if (!currentBookingProperty) return;
+    const nights = calcNights(modalCheckInInput.value, modalCheckOutInput.value);
+    if (nights <= 0) {
+      modalPriceSummary.textContent =
+        `${formatPrice(currentBookingProperty.pricePerNight)} / night – Select valid dates`;
+      return;
+    }
+    const total = nights * currentBookingProperty.pricePerNight;
+    modalPriceSummary.textContent =
+      `${formatPrice(currentBookingProperty.pricePerNight)} x ${nights} night(s) = ${formatPrice(total)} total`;
+  }
+
+  modalCheckInInput.addEventListener("change", updateModalPriceSummary);
+  modalCheckOutInput.addEventListener("change", updateModalPriceSummary);
+
+  modalCloseBtn.addEventListener("click", closeBookingModal);
+  modalCancelBtn.addEventListener("click", closeBookingModal);
+  modalBackdrop.addEventListener("click", e => {
+    if (e.target === modalBackdrop) {
+      closeBookingModal();
+    }
+  });
+
+  // --- BOOKING CONFIRMATION ---
+  function handleBookingConfirm() {
+    if (!currentBookingProperty) return;
+
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const phone = phoneInput.value.trim();
+    const guests = parseInt(modalGuestsInput.value || "0", 10);
+    const checkIn = modalCheckInInput.value;
+    const checkOut = modalCheckOutInput.value;
+
+    if (!name || !email || !phone) {
+      showModalMessage("Please fill your name, email, and phone.", true);
+      return;
+    }
+    if (!checkIn || !checkOut) {
+      showModalMessage("Please select check-in and check-out dates.", true);
+      return;
+    }
+    const nights = calcNights(checkIn, checkOut);
+    if (nights <= 0) {
+      showModalMessage("Check-out must be after check-in.", true);
+      return;
+    }
+    if (!guests || guests < 1) {
+      showModalMessage("Guests must be at least 1.", true);
+      return;
+    }
+
+    const totalPrice = nights * currentBookingProperty.pricePerNight;
+    const code = randomCode();
+
+    const booking = {
+      id: Date.now(),
+      propertyId: currentBookingProperty.id,
+      propertyTitle: currentBookingProperty.title,
+      city: currentBookingProperty.city,
+      country: currentBookingProperty.country,
+      pricePerNight: currentBookingProperty.pricePerNight,
+      nights,
+      totalPrice,
+      name,
+      email,
+      phone,
+      guests,
+      checkIn,
+      checkOut,
+      code,
+      createdAt: new Date().toISOString(),
+    };
+
+    // Save to localStorage
+    const stored = JSON.parse(localStorage.getItem("globenest_bookings") || "[]");
+    stored.push(booking);
+    localStorage.setItem("globenest_bookings", JSON.stringify(stored));
+
+    showModalMessage(
+      `Booking confirmed! Your verification code is ${code}.`,
+      false
+    );
+
+    // Refresh bookings view if open
+    if (activeView === "bookings") {
+      renderBookings();
+    }
+  }
+
+  function showModalMessage(text, isError) {
+    modalMessage.style.display = "block";
+    modalMessage.textContent = text;
+    modalMessage.classList.toggle("error", isError);
+  }
+
+  modalConfirmBtn.addEventListener("click", handleBookingConfirm);
+
+  // --- BOOKINGS VIEW ---
+  function loadBookings() {
+    return JSON.parse(localStorage.getItem("globenest_bookings") || "[]");
+  }
+
+  function renderBookings() {
+    const bookings = loadBookings();
+    bookingsList.innerHTML = "";
+
+    if (bookings.length === 0) {
+      bookingsList.innerHTML =
+        "<p style='font-size:0.9rem;color:#555;'>No bookings yet. Book a stay from the Explore tab.</p>";
+      return;
+    }
+
+    bookings
+      .slice()
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .forEach(b => {
+        const card = document.createElement("div");
+        card.className = "booking-card";
+
+        const left = document.createElement("div");
+        const title = document.createElement("h4");
+        title.textContent = b.propertyTitle;
+        const loc = document.createElement("div");
+        loc.className = "booking-meta";
+        loc.textContent = `${b.city}, ${b.country}`;
+        const code = document.createElement("div");
+        code.className = "booking-code";
+        code.textContent = `Verification code: ${b.code}`;
+
+        left.appendChild(title);
+        left.appendChild(loc);
+        left.appendChild(code);
+
+        const right = document.createElement("div");
+        const dates = document.createElement("div");
+        dates.className = "booking-meta";
+        dates.textContent = `${b.checkIn} → ${b.checkOut} (${b.nights} night(s))`;
+        const total = document.createElement("div");
+        total.className = "booking-meta";
+        total.textContent = `Total: ${formatPrice(b.totalPrice)} ( ${formatPrice(b.pricePerNight)} / night )`;
+        const guest = document.createElement("div");
+        guest.className = "booking-meta";
+        guest.textContent = `Guests: ${b.guests}`;
+        const badge = document.createElement("div");
+        badge.className = "badge";
+        badge.innerHTML = '<i class="fa-solid fa-check-circle" style="color:#0b7a34;"></i> Confirmed';
+
+        right.appendChild(dates);
+        right.appendChild(total);
+        right.appendChild(guest);
+        right.appendChild(badge);
+
+        card.appendChild(left);
+        card.appendChild(right);
+        bookingsList.appendChild(card);
+      });
+  }
+
+  // --- NAV ---
+  function switchView(view) {
+    activeView = view;
+    if (view === "explore") {
+      exploreView.classList.add("active");
+      bookingsView.classList.remove("active");
+    } else {
+      exploreView.classList.remove("active");
+      bookingsView.classList.add("active");
+      renderBookings();
+    }
+    navButtons.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.view === view);
+    });
+  }
+
+  navButtons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const v = btn.dataset.view;
+      switchView(v);
+    });
+  });
+
+  // --- FILTER EVENTS ---
+  searchBtn.addEventListener("click", applyFilters);
+  typeSelect.addEventListener("change", applyFilters);
+  minPriceInput.addEventListener("change", applyFilters);
+  maxPriceInput.addEventListener("change", applyFilters);
+  sortSelect.addEventListener("change", applyFilters);
+
+  // Enter key on the country input triggers search
+  countryInput.addEventListener("keypress", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyFilters();
+    }
+  });
+
+  chips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      chips.forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      selectedPreference = chip.dataset.pref;
+      applyFilters();
+    });
+  });
+
+  // Default preference: Any
+  const anyChip = document.querySelector('.chip[data-pref="any"]');
+  if (anyChip) {
+    anyChip.classList.add("active");
+  }
+
+  // Initial render
+  filteredProperties = properties.slice();
+  renderListings();
+  yearSpan.textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
